@@ -40,6 +40,15 @@ set(MX86_AVX_SAMPLES
     Ch16_02 Ch16_03 Ch16_04
 )
 
+# Samples whose .vcxproj sets <LargeAddressAware>false</LargeAddressAware>.
+# Their MASM code builds jump tables that store 32-bit absolute addresses, so
+# the linker rejects the image unless it is created without the "large address
+# aware" flag (LNK2017: 'ADDR32' relocation invalid without
+# /LARGEADDRESSAWARE:NO).
+set(MX86_NO_LARGE_ADDRESS_SAMPLES
+    Ch05_06 Ch06_03 Ch07_02
+)
+
 function(mx86_add_sample sample_name sample_dir)
     file(GLOB cpp_sources CONFIGURE_DEPENDS "${sample_dir}/*.cpp")
     file(GLOB masm_sources CONFIGURE_DEPENDS "${sample_dir}/*.asm")
@@ -63,6 +72,10 @@ function(mx86_add_sample sample_name sample_dir)
 
     if(sample_name IN_LIST MX86_AVX_SAMPLES)
         target_compile_options(${sample_name} PRIVATE /arch:AVX)
+    endif()
+
+    if(sample_name IN_LIST MX86_NO_LARGE_ADDRESS_SAMPLES)
+        target_link_options(${sample_name} PRIVATE /LARGEADDRESSAWARE:NO)
     endif()
 
     if(MX86_ENABLE_TESTS)
