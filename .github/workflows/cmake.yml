@@ -1,0 +1,57 @@
+name: CMake (MSVC x64)
+
+# Builds every book sample with CMake + MASM and runs the sample programs
+# through CTest.  Build and test output is written to the job log; nothing is
+# uploaded as an artifact.
+
+on:
+  push:
+    branches:
+      - master
+      - 'edidada/**'
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: cmake-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Compile and run samples
+    runs-on: windows-2022
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Report toolchain and CPU
+        shell: pwsh
+        run: |
+          cmake --version
+          (Get-CimInstance Win32_Processor | Select-Object -First 1).Name
+
+      - name: Configure
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build (Release)
+        run: cmake --build build --config Release --parallel
+
+      - name: Test (CTest)
+        working-directory: build
+        run: ctest -C Release --output-on-failure --no-tests=error
+
+      - name: Publish test summary
+        if: always()
+        shell: pwsh
+        run: |
+          $log = 'build/Testing/Temporary/LastTest.log'
+          if (-not (Test-Path $log)) { return }
+          $summary = Select-String -LiteralPath $log -Pattern '^\d+% tests passed' | Select-Object -Last 1
+          if ($summary) {
+            Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value "### CTest result`n``````text`n$($summary.Line)`n``````"
+          }

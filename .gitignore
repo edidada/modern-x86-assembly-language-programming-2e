@@ -1,0 +1,13 @@
+# CMake build trees
+/build/
+/out/
+/CMakeUserPresets.json
+
+# Visual Studio state folder
+.vs/
+
+# Files written by the sample programs when they are executed (CTest runs them
+# from their source folder, which is also where they looked for their data in
+# the original Visual Studio projects).
+Chapter*/Ch[0-9][0-9]_[0-9][0-9]/*.csv
+Chapter*/Ch[0-9][0-9]_[0-9][0-9]/*.bmp
