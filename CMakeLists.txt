@@ -41,4 +41,8 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
 option(MX86_ENABLE_TESTS "Register every sample program as a CTest test" ON)
 
+if(MX86_ENABLE_TESTS)
+    enable_testing()
+endif()
+
 include(cmake/Mx86Samples.cmake)
